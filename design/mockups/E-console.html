@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>UACPass — Console</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1000px; height: 700px; overflow: hidden; }
+  body {
+    font-family: "Cascadia Mono", Consolas, "Microsoft YaHei UI", monospace;
+    background: #14161a; color: #d5dae1; user-select: none;
+    font-size: 12px; -webkit-font-smoothing: antialiased;
+  }
+  .win { width: 1000px; height: 700px; border: 1px solid #2b2f37; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* ---- toolbar ---- */
+  .bar {
+    height: 38px; flex: none; display: flex; align-items: center; background: #1b1e24;
+    border-bottom: 1px solid #2b2f37; padding: 0 0 0 12px; gap: 8px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: .5px; color: #e6ebf2; }
+  .brand .sq {
+    width: 16px; height: 16px; display: grid; place-items: center; background: #2f7d5b;
+    color: #b7ffdc; font-size: 10px; font-weight: 700; border: 1px solid #46a37a;
+  }
+  .brand b { font-weight: 700; }
+  .brand span { color: #6b7280; }
+  .sep { width: 1px; height: 18px; background: #2b2f37; margin: 0 4px; }
+  .tb {
+    height: 24px; padding: 0 10px; display: flex; align-items: center; gap: 6px; font-size: 11px;
+    color: #b9c0cb; border: 1px solid #333844; background: #22262e;
+  }
+  .tb.pri { color: #bff5d5; border-color: #2f7d5b; background: #1d3329; }
+  .tb .k { color: #6b7280; font-size: 10px; }
+  .bar .sp { flex: 1; }
+  .wbtn { width: 34px; height: 38px; display: grid; place-items: center; color: #7a828f; }
+  .wbtn:hover { background: #262a32; }
+  .wbtn.cl:hover { background: #a3282b; color: #fff; }
+
+  /* ---- status row ---- */
+  .stat {
+    height: 30px; flex: none; display: flex; align-items: center; gap: 20px; padding: 0 14px;
+    font-size: 10.5px; color: #7d8794; border-bottom: 1px solid #23272e; background: #171a1f;
+  }
+  .st { display: flex; align-items: center; gap: 6px; }
+  .lamp { width: 7px; height: 7px; background: #3ddc84; box-shadow: 0 0 6px rgba(61,220,132,.85); }
+  .lamp.blue { background: #58a6ff; box-shadow: 0 0 6px rgba(88,166,255,.85); }
+  .st b { color: #b9c0cb; font-weight: 500; }
+  .stat .sp { flex: 1; }
+
+  /* ---- table ---- */
+  .thead {
+    height: 26px; flex: none; display: flex; align-items: center; background: #1b1e24;
+    border-bottom: 1px solid #2b2f37; font-size: 10px; letter-spacing: .12em; color: #616a78;
+    text-transform: uppercase;
+  }
+  .c-idx { width: 40px; text-align: center; }
+  .c-ico { width: 34px; }
+  .c-name { width: 190px; }
+  .c-path { flex: 1; }
+  .c-silent { width: 72px; }
+  .c-logon { width: 74px; }
+  .c-act { width: 116px; text-align: right; padding-right: 14px; }
+  .thead div { padding-right: 10px; }
+
+  .rows { flex: 0 0 auto; overflow: hidden; }
+  .endhint {
+    height: 34px; display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-size: 9.5px; letter-spacing: .2em; color: #2e343d; text-transform: uppercase;
+  }
+  .endhint i { flex: 1; height: 1px; background: repeating-linear-gradient(90deg, #23272e 0 4px, transparent 4px 8px); }
+  .r {
+    height: 38px; display: flex; align-items: center; border-bottom: 1px solid #1f2329;
+    color: #c3cad4; font-size: 11.5px;
+  }
+  .r:hover { background: #1b1f26; }
+  .r.sel { background: #143042; border-left: 2px solid #58a6ff; }
+  .r.sel .c-idx { margin-left: -2px; }
+  .r.off { color: #6b7280; }
+  .idx { color: #4f5866; font-size: 10.5px; }
+  .r.sel .idx { color: #58a6ff; }
+  .ico {
+    width: 20px; height: 20px; display: grid; place-items: center; font-size: 9px; font-weight: 700;
+    color: #fff; border: 1px solid rgba(255,255,255,.14);
+  }
+  .nm { font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif; font-size: 12.5px; font-weight: 600; color: #e2e7ee; }
+  .r.off .nm { color: #9aa2ae; }
+  .pth { color: #5d6675; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 16px; }
+  .v { font-size: 10.5px; }
+  .v.on { color: #3ddc84; }
+  .v.no { color: #565f6d; }
+  .v.warn { color: #e3b341; }
+  .act { display: flex; gap: 6px; justify-content: flex-end; padding-right: 0; }
+  .mini {
+    height: 21px; padding: 0 8px; display: flex; align-items: center; gap: 5px; font-size: 10.5px;
+    border: 1px solid #333844; background: #22262e; color: #b9c0cb;
+  }
+  .mini.go { border-color: #2f7d5b; background: #1d3329; color: #9ff0c4; }
+  .mini.ghost { border-color: #2b2f37; background: transparent; color: #6b7280; }
+
+  /* ---- add row ---- */
+  .addrow {
+    height: 40px; flex: none; display: flex; align-items: center; padding: 0 14px; gap: 10px;
+    border-top: 1px dashed #333844; border-bottom: 1px solid #23272e; background: #171a1f;
+    color: #6b7280; font-size: 11px;
+  }
+  .addrow b { color: #7d8794; font-weight: 500; }
+  .addrow .plus { width: 18px; height: 18px; display: grid; place-items: center; border: 1px solid #3a3f4b; color: #7d8794; }
+  .addrow .sp { flex: 1; }
+  .addrow .c { color: #4f5866; font-size: 10px; }
+
+  /* ---- log panel ---- */
+  .log { flex: 1 1 auto; background: #0f1115; border-top: 1px solid #23272e; padding: 7px 14px; overflow: hidden; }
+  .log .t { font-size: 9.5px; color: #4f5866; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 5px; }
+  .ln { font-size: 10.5px; line-height: 15px; color: #6b7280; white-space: nowrap; }
+  .ln .tm { color: #414a56; }
+  .ln .ok { color: #3ddc84; }
+  .ln .inf { color: #58a6ff; }
+  .ln .wr { color: #e3b341; }
+  .ln .cur::after { content: "▌"; color: #3ddc84; }
+
+  /* ---- status bar ---- */
+  .sbar {
+    height: 24px; flex: none; display: flex; align-items: center; gap: 18px; padding: 0 12px;
+    background: #1b1e24; border-top: 1px solid #2b2f37; font-size: 10px; color: #616a78;
+  }
+  .sbar b { color: #9aa2ae; font-weight: 500; }
+  .sbar .sp { flex: 1; }
+  .sbar .hl { color: #3ddc84; }
+</style>
+</head>
+<body>
+<div class="win">
+
+  <!-- toolbar -->
+  <div class="bar">
+    <div class="brand">
+      <div class="sq">U</div><b>UACPass</b><span>v1.0.0</span>
+    </div>
+    <div class="sep"></div>
+    <div class="tb"><span class="k">+</span> 添加程序</div>
+    <div class="tb"><span class="k">↑↓</span> 上移/下移</div>
+    <div class="tb"><span class="k">✕</span> 移除</div>
+    <div class="sep"></div>
+    <div class="tb pri">▶ 全部静默启动</div>
+    <div class="tb">任务计划设置</div>
+    <div class="sp"></div>
+    <div class="wbtn"><svg width="10" height="10" viewBox="0 0 10 10"><rect y="7" width="10" height="1.2" fill="currentColor"/></svg></div>
+    <div class="wbtn"><svg width="10" height="10" viewBox="0 0 10 10"><rect x=".6" y=".6" width="8.8" height="8.8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div>
+    <div class="wbtn cl"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 1l8 8M9 1l-8 8" stroke="currentColor" stroke-width="1.2"/></svg></div>
+  </div>
+
+  <!-- status -->
+  <div class="stat">
+    <div class="st"><span class="lamp"></span>ELEVATED <b>YES</b></div>
+    <div class="st"><span class="lamp blue"></span>TASK <b>\UACPass\LogonBoot</b></div>
+    <div class="st"><span class="lamp"></span>TRIGGER <b>AT LOGON · HIGHEST</b></div>
+    <div class="sp"></div>
+    <div class="st">PID <b>8842</b></div>
+    <div class="st">UPTIME <b>00:04:12</b></div>
+  </div>
+
+  <!-- table head -->
+  <div class="thead">
+    <div class="c-idx">#</div>
+    <div class="c-ico"></div>
+    <div class="c-name">PROGRAM</div>
+    <div class="c-path">TARGET PATH</div>
+    <div class="c-silent">SILENT</div>
+    <div class="c-logon">ON LOGON</div>
+    <div class="c-act">ACTION</div>
+  </div>
+
+  <!-- rows -->
+  <div class="rows">
+    <div class="r sel">
+      <div class="c-idx idx">01</div>
+      <div class="c-ico"><div class="ico" style="background:linear-gradient(145deg,#4b8bf5,#2f6cd0)">C</div></div>
+      <div class="c-name"><span class="nm">Google Chrome</span></div>
+      <div class="c-path"><span class="pth">C:\Program Files\Google\Chrome\Application\chrome.exe</span></div>
+      <div class="c-silent"><span class="v on">■ ON</span></div>
+      <div class="c-logon"><span class="v on">■ YES</span></div>
+      <div class="c-act act"><div class="mini go">▶ RUN</div><div class="mini ghost">···</div></div>
+    </div>
+
+    <div class="r">
+      <div class="c-idx idx">02</div>
+      <div class="c-ico"><div class="ico" style="background:linear-gradient(145deg,#3f8fd6,#1f6aab)">VS</div></div>
+      <div class="c-name"><span class="nm">Visual Studio Code</span></div>
+      <div class="c-path"><span class="pth">C:\Users\Kino\AppData\Local\Programs\Microsoft VS Code\Code.exe</span></div>
+      <div class="c-silent"><span class="v on">■ ON</span></div>
+      <div class="c-logon"><span class="v on">■ YES</span></div>
+      <div class="c-act act"><div class="mini go">▶ RUN</div><div class="mini ghost">···</div></div>
+    </div>
+
+    <div class="r">
+      <div class="c-idx idx">03</div>
+      <div class="c-ico"><div class="ico" style="background:linear-gradient(145deg,#2b3d52,#16202b)">S</div></div>
+      <div class="c-name"><span class="nm">Steam</span></div>
+      <div class="c-path"><span class="pth">D:\Games\Steam\steam.exe</span></div>
+      <div class="c-silent"><span class="v on">■ ON</span></div>
+      <div class="c-logon"><span class="v on">■ YES</span></div>
+      <div class="c-act act"><div class="mini go">▶ RUN</div><div class="mini ghost">···</div></div>
+    </div>
+
+    <div class="r off">
+      <div class="c-idx idx">04</div>
+      <div class="c-ico"><div class="ico" style="background:linear-gradient(145deg,#4a4f58,#24272d)">O</div></div>
+      <div class="c-name"><span class="nm">OBS Studio</span></div>
+      <div class="c-path"><span class="pth">C:\Program Files\obs-studio\bin\64bit\obs64.exe</span></div>
+      <div class="c-silent"><span class="v no">□ OFF</span></div>
+      <div class="c-logon"><span class="v no">□ NO</span></div>
+      <div class="c-act act"><div class="mini">▶ RUN</div><div class="mini ghost">···</div></div>
+    </div>
+
+    <div class="r off">
+      <div class="c-idx idx">05</div>
+      <div class="c-ico"><div class="ico" style="background:linear-gradient(145deg,#3d4552,#1a1e25); color:#8a93a1">?</div></div>
+      <div class="c-name"><span class="nm">C:\Tools\旧工具.exe</span></div>
+      <div class="c-path"><span class="pth" style="color:#8a5a5a">文件不存在 — 路径可能已移动</span></div>
+      <div class="c-silent"><span class="v warn">! MISSING</span></div>
+      <div class="c-logon"><span class="v no">□ NO</span></div>
+      <div class="c-act act"><div class="mini">▶ RUN</div><div class="mini ghost">···</div></div>
+    </div>
+    <div class="endhint"><i></i>队列末尾 · 拖入文件继续追加<i></i></div>
+  </div>
+
+  <!-- add row -->
+  <div class="addrow">
+    <div class="plus">+</div>
+    拖入 <b>exe</b> / <b>lnk</b> 至此处添加，或按 <b>Insert</b> 选择文件
+    <div class="sp"></div>
+    <div class="c">双击行首序号可直接改序</div>
+  </div>
+
+  <!-- log -->
+  <div class="log">
+    <div class="t">启动日志</div>
+    <div class="ln"><span class="tm">[03:21:44]</span> <span class="inf">task</span> 计划任务 \UACPass\LogonBoot 注册成功 (HighestAvailable / At Logon)</div>
+    <div class="ln"><span class="tm">[03:21:44]</span> <span class="ok">ok  </span> 提权上下文建立 : SeDebugPrivilege, SeTcbPrivilege 可用</div>
+    <div class="ln"><span class="tm">[03:21:45]</span> <span class="ok">ok  </span> 启动 Google Chrome (pid 9312) — 无 UAC 提示</div>
+    <div class="ln"><span class="tm">[03:21:45]</span> <span class="ok">ok  </span> 启动 Visual Studio Code (pid 9704) — 无 UAC 提示</div>
+    <div class="ln"><span class="tm">[03:21:46]</span> <span class="ok">ok  </span> 启动 Steam (pid 10288) — 无 UAC 提示</div>
+    <div class="ln"><span class="tm">[03:21:46]</span> <span class="wr">warn</span> 队列第 5 项目标不存在，已跳过 (C:\Tools\旧工具.exe)</div>
+    <div class="ln"><span class="tm">[03:21:46]</span> <span class="inf">info</span> 队列执行完毕 : 4 成功 / 1 跳过 / 用时 2.1s</div>
+    <div class="ln"><span class="tm">[03:21:52]</span> <span class="inf">info</span> 用户手动启动 Steam (pid 10390) — 复用提权通道</div>
+    <div class="ln"><span class="tm">[03:22:08]</span> <span class="inf">info</span> 配置已保存 : 5 项 / 3 项开机自启</div>
+    <div class="ln"><span class="tm">[03:22:08]</span> <span class="ok">ok  </span> 计划任务参数已同步 (--queue &quot;list.json&quot;)</div>
+    <div class="ln"><span class="tm">[03:24:03]</span> <span class="inf">info</span> 窗口最小化至托盘，后台守护中</div>
+    <div class="ln cur"><span class="tm">[03:25:19]</span> 等待触发 …</div>
+  </div>
+
+  <!-- status bar -->
+  <div class="sbar">
+    <span>就绪</span>
+    <span>项目 <b>5</b></span>
+    <span>自启 <b>3</b></span>
+    <span>间隔 <b>300 ms</b></span>
+    <span class="sp"></span>
+    <span>配置 <b>%APPDATA%\UACPass\list.json</b></span>
+    <span class="hl">● 静默通道就绪</span>
+  </div>
+</div>
+</body>
+</html>

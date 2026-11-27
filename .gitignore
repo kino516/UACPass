@@ -1,0 +1,23 @@
+# 构建中间产物
+build/obj/
+*.rsp
+*.pdb
+
+# 调试版
+*.dev.exe
+*.test.exe
+
+# 运行时数据
+logs/
+*.log
+
+# 编辑器
+.vs/
+.idea/
+*.user
+*.suo
+
+# 系统
+Thumbs.db
+desktop.ini
+.DS_Store

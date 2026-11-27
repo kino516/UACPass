@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>UACPass — Paper</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1000px; height: 700px; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+    background: #fdfdfc; color: #14110f; user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+  .win { width: 1000px; height: 700px; position: relative; border: 1px solid #e8e5e1; overflow: hidden; }
+
+  /* ---- top ---- */
+  .top { padding: 26px 44px 0; display: flex; align-items: center; gap: 18px; }
+  .wordmark {
+    font-size: 13px; font-weight: 600; letter-spacing: .34em; text-transform: uppercase;
+  }
+  .wordmark i { color: #ff4d00; font-style: normal; }
+  .top .fine { font-size: 11px; color: #a8a29e; letter-spacing: .14em; text-transform: uppercase; }
+  .top .sp { flex: 1; }
+  .win-btns { display: flex; gap: 20px; color: #b3ada7; }
+  .win-btns div { width: 11px; height: 11px; border-radius: 50%; border: 1px solid #cfc9c2; }
+  .win-btns div.f { background: #ff4d00; border-color: #ff4d00; }
+
+  .rule { height: 1px; background: #e8e5e1; margin: 18px 44px 0; }
+
+  /* ---- heading ---- */
+  .head { padding: 30px 44px 0; display: flex; align-items: flex-end; gap: 26px; }
+  h1 { font-size: 34px; font-weight: 300; letter-spacing: -.5px; line-height: 1; }
+  h1 b { font-weight: 600; }
+  .lede { font-size: 12.5px; color: #8c8681; line-height: 1.55; padding-bottom: 3px; max-width: 330px; }
+  .lede b { color: #14110f; font-weight: 500; }
+  .count {
+    margin-left: auto; text-align: right; padding-bottom: 4px;
+  }
+  .count em { font-family: "Cascadia Mono", Consolas, monospace; font-style: normal; font-size: 30px; font-weight: 300; letter-spacing: -1px; }
+  .count span { display: block; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: #a8a29e; margin-top: 2px; }
+
+  /* ---- table ---- */
+  .table { padding: 26px 44px 0; }
+  .thead {
+    display: flex; align-items: center; font-size: 9.5px; letter-spacing: .17em; text-transform: uppercase;
+    color: #b8b2ac; padding-bottom: 9px; border-bottom: 1px solid #e8e5e1;
+  }
+  .c-no { width: 46px; }
+  .c-ico { width: 44px; }
+  .c-name { flex: 1; }
+  .c-silent { width: 86px; }
+  .c-auto { width: 86px; }
+  .c-go { width: 66px; text-align: right; }
+  .row { display: flex; align-items: center; height: 73px; border-bottom: 1px solid #f0ede9; position: relative; }
+  .row.hl::before { content: ""; position: absolute; left: -44px; width: 2px; height: 30px; background: #ff4d00; }
+  .no { font-family: "Cascadia Mono", Consolas, monospace; font-size: 11px; color: #c4beb8; letter-spacing: .06em; }
+  .row.hl .no { color: #ff4d00; }
+  .ico {
+    width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center;
+    font-size: 11px; font-weight: 700; color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.14);
+  }
+  .nm { font-size: 15px; font-weight: 500; letter-spacing: -.1px; }
+  .pt {
+    font-family: "Cascadia Mono", Consolas, monospace; font-size: 10.5px; color: #b0aaa4; margin-top: 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 470px;
+  }
+  .flag { font-size: 9.5px; letter-spacing: .13em; text-transform: uppercase; color: #b8b2ac; }
+  .flag.on { color: #14110f; }
+  .flag.dash { color: #d6d1cb; }
+  .box { width: 14px; height: 14px; border: 1px solid #d6d1cb; display: inline-block; vertical-align: -2px; margin-right: 7px; }
+  .box.on { background: #14110f; border-color: #14110f; position: relative; }
+  .box.on::after {
+    content:""; position: absolute; left: 4px; top: 1px; width: 4px; height: 7px;
+    border: solid #fdfdfc; border-width: 0 1.6px 1.6px 0; transform: rotate(42deg);
+  }
+  .go {
+    font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #14110f;
+    padding: 6px 0 5px; border-bottom: 1px solid #14110f; display: inline-block;
+  }
+  .row.hl .go { color: #ff4d00; border-color: #ff4d00; }
+
+  /* ---- add ---- */
+  .add { margin: 24px 44px 0; height: 66px; border: 1px dashed #dedad5; display: flex; align-items: center; padding: 0 22px; gap: 14px; }
+  .add .p { font-size: 18px; font-weight: 300; color: #b8b2ac; }
+  .add .t { font-size: 12px; color: #6f6a65; }
+  .add .t b { font-weight: 600; }
+  .add .k { margin-left: auto; font-family: "Cascadia Mono", Consolas, monospace; font-size: 10px; color: #c4beb8; letter-spacing: .08em; }
+
+  /* ---- footer ---- */
+  .foot {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 52px;
+    border-top: 1px solid #e8e5e1; display: flex; align-items: center; padding: 0 44px; gap: 24px;
+    font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: #a8a29e;
+  }
+  .foot .k { color: #14110f; }
+  .foot .sp { flex: 1; }
+  .foot .sig { font-family: "Cascadia Mono", Consolas, monospace; letter-spacing: .04em; text-transform: none; }
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="top">
+    <div class="wordmark">UAC<i>·</i>PASS</div>
+    <div class="fine">silent elevation</div>
+    <div class="sp"></div>
+    <div class="win-btns"><div></div><div></div><div class="f"></div></div>
+  </div>
+  <div class="rule"></div>
+
+  <div class="head">
+    <h1>启动<b>队列</b></h1>
+    <div class="lede">登录后按此顺序静默拉起，<b>全程无需 UAC 确认</b>。拖动行首可调整顺序。</div>
+    <div class="count"><em>04</em><span>entries</span></div>
+  </div>
+
+  <div class="table">
+    <div class="thead">
+      <div class="c-no">no.</div>
+      <div class="c-ico"></div>
+      <div class="c-name">program</div>
+      <div class="c-silent">silent</div>
+      <div class="c-auto">on logon</div>
+      <div class="c-go">launch</div>
+    </div>
+
+    <div class="row hl">
+      <div class="c-no"><span class="no">01</span></div>
+      <div class="c-ico"><div class="ico" style="background:linear-gradient(145deg,#5b8def,#3b6fd4)">C</div></div>
+      <div class="c-name">
+        <div class="nm">Google Chrome</div>
+        <div class="pt">C:\Program Files\Google\Chrome\Application\chrome.exe</div>
+      </div>
+      <div class="c-silent flag on">admin</div>
+      <div class="c-auto"><span class="box on"></span><span class="flag on">yes</span></div>
+      <div class="c-go"><span class="go">run</span></div>
+    </div>
+
+    <div class="row">
+      <div class="c-no"><span class="no">02</span></div>
+      <div class="c-ico"><div class="ico" style="background:linear-gradient(145deg,#3f8fd6,#1f6aab)">VS</div></div>
+      <div class="c-name">
+        <div class="nm">Visual Studio Code</div>
+        <div class="pt">C:\Users\Kino\AppData\Local\Programs\Microsoft VS Code\Code.exe</div>
+      </div>
+      <div class="c-silent flag on">admin</div>
+      <div class="c-auto"><span class="box on"></span><span class="flag on">yes</span></div>
+      <div class="c-go"><span class="go">run</span></div>
+    </div>
+
+    <div class="row">
+      <div class="c-no"><span class="no">03</span></div>
+      <div class="c-ico"><div class="ico" style="background:linear-gradient(145deg,#2b3d52,#16202b)">S</div></div>
+      <div class="c-name">
+        <div class="nm">Steam</div>
+        <div class="pt">D:\Games\Steam\steam.exe</div>
+      </div>
+      <div class="c-silent flag on">admin</div>
+      <div class="c-auto"><span class="box on"></span><span class="flag on">yes</span></div>
+      <div class="c-go"><span class="go">run</span></div>
+    </div>
+
+    <div class="row">
+      <div class="c-no"><span class="no">04</span></div>
+      <div class="c-ico"><div class="ico" style="background:linear-gradient(145deg,#5a5a5a,#2a2a2a)">O</div></div>
+      <div class="c-name">
+        <div class="nm">OBS Studio</div>
+        <div class="pt">C:\Program Files\obs-studio\bin\64bit\obs64.exe</div>
+      </div>
+      <div class="c-silent flag">manual</div>
+      <div class="c-auto"><span class="box"></span><span class="flag dash">no</span></div>
+      <div class="c-go"><span class="go">run</span></div>
+    </div>
+  </div>
+
+  <div class="add">
+    <div class="p">＋</div>
+    <div class="t">把 <b>exe</b> 或 <b>快捷方式</b> 拖到这里 · 或点击选择文件</div>
+    <div class="k">drag &amp; drop</div>
+  </div>
+
+  <div class="foot">
+    <span>status</span><span class="k">elevated</span>
+    <span>task</span><span class="k">registered</span>
+    <span class="sp"></span>
+    <span class="sig">uacpass 1.0 · win11</span>
+  </div>
+</div>
+</body>
+</html>

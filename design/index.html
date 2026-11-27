@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>UACPass · 界面方案对比</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 48px 40px 80px;
+    font-family: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+    background: #0d0f13; color: #d7dce4;
+  }
+  header { max-width: 1080px; margin: 0 auto 40px; }
+  h1 { font-size: 30px; font-weight: 700; letter-spacing: -.5px; margin: 0 0 10px; }
+  h1 small { font-weight: 400; color: #6f7a8a; font-size: 15px; letter-spacing: 0; margin-left: 10px; }
+  .lede { font-size: 14px; line-height: 1.7; color: #8b95a5; max-width: 760px; }
+  .lede b { color: #cfd6e2; font-weight: 600; }
+  main { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 26px; }
+  .card {
+    border: 1px solid #232833; border-radius: 16px; overflow: hidden; background: #12151b;
+    transition: border-color .2s, transform .2s;
+  }
+  .card:hover { border-color: #3b4557; transform: translateY(-2px); }
+  .shot { display: block; width: 100%; background: #000; }
+  .meta { padding: 18px 22px 20px; display: flex; gap: 18px; align-items: flex-start; }
+  .key {
+    flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+    font-size: 19px; font-weight: 800; background: #1b202a; border: 1px solid #2b3240; color: #8fb4ff;
+  }
+  .txt h2 { font-size: 17px; margin: 0 0 6px; font-weight: 650; letter-spacing: -.2px; }
+  .txt p { margin: 0; font-size: 13px; line-height: 1.65; color: #8b95a5; }
+  .txt p b { color: #c3ccd9; font-weight: 600; }
+  .tags { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .tag { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: #1a1f28; border: 1px solid #2a3140; color: #93a1b5; }
+  .tag.hot { color: #9be3b4; border-color: #2d4a3a; background: #152219; }
+  .tag.dim { color: #d9b98b; border-color: #4a3d2a; background: #1f1a12; }
+</style>
+</head>
+<body>
+<header>
+  <h1>UACPass <small>界面方案 · 5 选 1</small></h1>
+  <div class="lede">
+    五套都是<b>同一个信息架构</b>：程序列表（图标 / 名称 / 路径 / 开机自启开关 / 启动按钮）＋ 拖拽排序手柄 ＋ 底部拖放添加区 ＋ 权限与计划任务状态。
+    差别只在<b>视觉语言</b>。全部都能用 WPF 原生控件 + XAML 样式实现，不引第三方 UI 库，不依赖任何安装包。
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <img class="shot" src="shots/A-fluent11.png" alt="A Fluent 11">
+    <div class="meta">
+      <div class="key">A</div>
+      <div class="txt">
+        <h2>Fluent 11 · 原生系统风</h2>
+        <p>Win11 官方设计语言复刻：Mica 质感底、8px 圆角、Segoe UI Variable、ToggleSwitch、强调色 #0067C0。用户第一眼会认为它是系统自带组件的一部分。实现难度最低（WPF 圆角 + 阴影 + 系统色即可）。</p>
+        <div class="tags"><span class="tag hot">最稳</span><span class="tag">实现难度 ★☆☆</span><span class="tag">浅色</span><span class="tag">1000×660</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <img class="shot" src="shots/B-nebula-dark.png" alt="B Nebula Dark">
+    <div class="meta">
+      <div class="key" style="color:#8ff0ff; border-color:#2b4b58">B</div>
+      <div class="txt">
+        <h2>Nebula Dark · 深色科技风</h2>
+        <p>青紫渐变 + 发光描边 + 左侧图标导航轨。列表项像"卡片"悬浮，运行中的项有青色高亮。观感最贵，适合长时间开着的常驻工具。实现难度中等：发光靠 DropShadowEffect，渐变文字要 VisualBrush 裁切。</p>
+        <div class="tags"><span class="tag">颜值最高</span><span class="tag">实现难度 ★★☆</span><span class="tag">深色</span><span class="tag">1000×640</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <img class="shot" src="shots/C-paper.png" alt="C Paper">
+    <div class="meta">
+      <div class="key" style="color:#ff7a45; border-color:#4a3226">C</div>
+      <div class="txt">
+        <h2>Paper · 极简纸面风</h2>
+        <p>1px 细线 + 大量留白 + 无阴影无卡片 + 等宽数字序号 + 单点橙色强调。信息密度低但极清晰，每次打开都像在读一张干净的清单。实现难度低（Border 细线即可），但深色主题需要另做一套配色。</p>
+        <div class="tags"><span class="tag">最干净</span><span class="tag">实现难度 ★☆☆</span><span class="tag">浅色</span><span class="tag">1000×700</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <img class="shot" src="shots/D-soft.png" alt="D Soft UI">
+    <div class="meta">
+      <div class="key" style="color:#a8b8ff; border-color:#2f3550">D</div>
+      <div class="txt">
+        <h2>Soft UI · 拟物柔光风</h2>
+        <p>Neumorphism：背景与控件同色，靠双向内外阴影制造"凸起 / 凹陷"。开关和按钮有很强的物理按压感，触感友好。实现难度中上：WPF 需要两层 DropShadowEffect 叠加模拟双光源，性能开销也最高。</p>
+        <div class="tags"><span class="tag">触感最好</span><span class="tag dim">实现难度 ★★★</span><span class="tag">浅色</span><span class="tag">1000×700</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <img class="shot" src="shots/E-console.png" alt="E Console">
+    <div class="meta">
+      <div class="key" style="color:#5ee89a; border-color:#284534">E</div>
+      <div class="txt">
+        <p style="margin:0 0 6px"><b style="font-size:17px;color:#e8edf4">Console · 工具控制台风</b></p>
+        <p>Sysinternals / Process Hacker 那一挂：等宽字体、表格行、状态灯、底部滚动日志。信息密度最高，一眼看到 pid、提权状态、计划任务名、哪一项启动失败。适合"我要看得见每一步"的人。实现难度低，纯 Grid + ListView。</p>
+        <div class="tags"><span class="tag">信息最全</span><span class="tag">实现难度 ★☆☆</span><span class="tag">深色</span><span class="tag">1000×700</span></div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

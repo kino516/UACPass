@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>UACPass — Soft UI</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1000px; height: 700px; overflow: hidden; }
+  body {
+    font-family: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+    background: #e8ebf1; color: #3a4256; user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+  .win { width: 1000px; height: 700px; padding: 20px 26px 0; position: relative; overflow: hidden;
+         border: 1px solid #dde1e9; }
+
+  /* soft shadow utilities */
+  .raise { box-shadow: 6px 6px 14px #c9cfd9, -6px -6px 14px #ffffff; }
+  .raise-sm { box-shadow: 4px 4px 9px #cbd1db, -4px -4px 9px #ffffff; }
+  .sink { box-shadow: inset 4px 4px 8px #ccd2dc, inset -4px -4px 8px #ffffff; }
+
+  /* ---- header ---- */
+  .hdr { display: flex; align-items: center; gap: 16px; }
+  .logo {
+    width: 46px; height: 46px; border-radius: 15px; background: #e8ebf1;
+    display: grid; place-items: center;
+  }
+  .logo .in {
+    width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(145deg, #6b8cfb, #4f6fe8);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 3px 8px rgba(79,111,232,.4);
+  }
+  .ttl { font-size: 17px; font-weight: 700; letter-spacing: -.2px; color: #2c3346; }
+  .ttl small { display: block; font-size: 11px; font-weight: 500; color: #8a93a6; letter-spacing: .2px; margin-top: 2px; }
+
+  .pill {
+    margin-left: auto; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px;
+    border-radius: 18px; font-size: 11.5px; font-weight: 600; color: #4b8f6a; background: #e8ebf1;
+  }
+  .led { width: 8px; height: 8px; border-radius: 50%; background: #52b788; box-shadow: 0 0 6px rgba(82,183,136,.9), inset 0 -1px 1px rgba(0,0,0,.15); }
+  .icobtn {
+    width: 36px; height: 36px; border-radius: 12px; background: #e8ebf1; display: grid; place-items: center;
+    color: #7d879c; margin-left: 8px;
+  }
+
+  /* ---- hero card ---- */
+  .hero {
+    margin-top: 20px; border-radius: 22px; background: #e8ebf1; padding: 18px 22px;
+    display: flex; align-items: center; gap: 18px;
+  }
+  .stat { display: flex; flex-direction: column; gap: 3px; }
+  .stat .v { font-size: 21px; font-weight: 700; color: #2c3346; letter-spacing: -.3px; }
+  .stat .k { font-size: 10.5px; color: #8a93a6; letter-spacing: .1px; }
+  .vdiv { width: 1px; height: 34px; background: linear-gradient(transparent, #cdd3de, transparent); }
+  .hero .sp { flex: 1; }
+  .bigbtn {
+    height: 44px; padding: 0 24px; border-radius: 14px; font-size: 13px; font-weight: 700; color: #fff;
+    display: flex; align-items: center; gap: 9px;
+    background: linear-gradient(145deg, #6b8cfb, #4a68e0);
+    box-shadow: 0 6px 14px rgba(74,104,224,.38), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+
+  /* ---- list ---- */
+  .listhead { display: flex; align-items: center; margin: 22px 6px 12px; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #9aa3b5; }
+  .h-n { flex: 1; }
+  .h-s { width: 104px; text-align: center; }
+  .h-b { width: 132px; }
+
+  .item {
+    display: flex; align-items: center; height: 72px; padding: 0 18px 0 10px; margin-bottom: 11px;
+    border-radius: 18px; background: #e8ebf1;
+  }
+  .item.sel { box-shadow: inset 4px 4px 9px #ccd2dc, inset -4px -4px 9px #fff, 0 0 0 2px rgba(107,140,251,.45); }
+  .grip { width: 20px; display: flex; gap: 3px; justify-content: center; opacity: .28; margin-right: 6px; }
+  .grip div { display: grid; gap: 3px; }
+  .grip i { width: 3px; height: 3px; border-radius: 50%; background: #3a4256; display: block; }
+  .ico {
+    width: 42px; height: 42px; border-radius: 14px; flex: none; margin-right: 15px;
+    display: grid; place-items: center; font-weight: 800; font-size: 14px; color: #fff;
+    box-shadow: 0 3px 8px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .meta { flex: 1; min-width: 0; }
+  .name { font-size: 14px; font-weight: 700; color: #2c3346; display: flex; align-items: center; gap: 8px; }
+  .chip {
+    font-size: 9.5px; font-weight: 700; letter-spacing: .5px; padding: 2px 7px; border-radius: 6px;
+    color: #4a68e0; background: rgba(107,140,251,.14);
+  }
+  .chip.off { color: #98a1b3; background: rgba(140,150,170,.15); }
+  .path { font-size: 11px; color: #98a1b3; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 400px; }
+
+  /* neumorphic switch */
+  .swbox { width: 104px; display: flex; justify-content: center; }
+  .sw {
+    width: 52px; height: 26px; border-radius: 13px; background: #e8ebf1; position: relative;
+    box-shadow: inset 3px 3px 6px #ccd2dc, inset -3px -3px 6px #ffffff;
+  }
+  .sw::after {
+    content: ""; position: absolute; width: 20px; height: 20px; border-radius: 50%; top: 3px; left: 3px;
+    background: #eef1f6; box-shadow: 2px 2px 4px #c6ccd6, -2px -2px 4px #ffffff;
+  }
+  .sw.on { background: linear-gradient(145deg, #7b98fc, #5474ea); box-shadow: inset 2px 2px 5px rgba(40,60,140,.4), inset -2px -2px 5px rgba(160,185,255,.5); }
+  .sw.on::after { left: 29px; background: #fff; box-shadow: 1px 1px 3px rgba(40,60,140,.45); }
+
+  .go {
+    width: 132px; display: flex; justify-content: flex-end; gap: 8px;
+  }
+  .play {
+    height: 36px; padding: 0 16px; border-radius: 12px; font-size: 12px; font-weight: 700; color: #4a68e0;
+    background: #e8ebf1; display: flex; align-items: center; gap: 7px;
+  }
+  .play.solid { color: #fff; background: linear-gradient(145deg, #6f8ffb, #4d6de6); box-shadow: 0 4px 10px rgba(77,109,230,.35), inset 0 1px 0 rgba(255,255,255,.3); }
+  .more { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; color: #9aa3b5; }
+
+  /* ---- drop ---- */
+  .drop {
+    margin-top: 4px; height: 66px; border-radius: 18px; background: #e8ebf1;
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    box-shadow: inset 3px 3px 7px #ccd2dc, inset -3px -3px 7px #ffffff;
+    color: #8a93a6; font-size: 12.5px;
+  }
+  .drop b { color: #4a68e0; }
+  .drop .pk {
+    width: 28px; height: 28px; border-radius: 10px; display: grid; place-items: center; color: #4a68e0;
+    background: #e8ebf1; box-shadow: 2px 2px 5px #ccd2dc, -2px -2px 5px #fff;
+  }
+  /* ---- footer ---- */
+  .foot {
+    position: absolute; left: 26px; right: 26px; bottom: 18px; display: flex; align-items: center; gap: 12px;
+    font-size: 11px; color: #9aa3b5;
+  }
+  .foot .sp { flex: 1; }
+  .fbtn {
+    height: 34px; padding: 0 18px; border-radius: 11px; font-size: 12px; font-weight: 600; color: #5b6478;
+    background: #e8ebf1; box-shadow: 3px 3px 7px #ccd2dc, -3px -3px 7px #fff;
+    display: flex; align-items: center;
+  }
+</style>
+</head>
+<body>
+<div class="win">
+
+  <div class="hdr">
+    <div class="logo raise-sm">
+      <div class="in">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3l7.2 3.7v5.4c0 4.4-2.9 7.9-7.2 9.4-4.3-1.5-7.2-5-7.2-9.4V6.7L12 3z" fill="#fff" opacity=".95"/>
+          <path d="M8.5 12.2l2.4 2.4 4.6-4.8" stroke="#4a68e0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+    <div class="ttl">UACPass<small>静默提权 · 开机自启管家</small></div>
+
+    <div class="pill raise-sm"><span class="led"></span>管理员已就绪</div>
+    <div class="icobtn raise-sm"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1A1.7 1.7 0 004.6 9a1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z" stroke="currentColor" stroke-width="1.5"/></svg></div>
+  </div>
+
+  <div class="hero raise">
+    <div class="stat"><div class="v">4</div><div class="k">启动项</div></div>
+    <div class="vdiv"></div>
+    <div class="stat"><div class="v">3</div><div class="k">开机自启</div></div>
+    <div class="vdiv"></div>
+    <div class="stat"><div class="v">0</div><div class="k">待确认弹窗</div></div>
+    <div class="sp"></div>
+    <div class="bigbtn">
+      <svg width="11" height="12" viewBox="0 0 11 12"><path d="M0 0l11 6-11 6z" fill="currentColor"/></svg>
+      全部启动
+    </div>
+  </div>
+
+  <div class="listhead">
+    <div class="h-n">程序</div><div class="h-s">开机自启</div><div class="h-b" style="text-align:right">操作</div>
+  </div>
+
+  <!-- item 1 -->
+  <div class="item sel">
+    <div class="grip"><div><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i></div></div>
+    <div class="ico" style="background:linear-gradient(145deg,#6f9dfb,#4b78e6)">C</div>
+    <div class="meta">
+      <div class="name">Google Chrome <span class="chip">静默</span></div>
+      <div class="path">C:\Program Files\Google\Chrome\Application\chrome.exe</div>
+    </div>
+    <div class="swbox"><div class="sw on"></div></div>
+    <div class="go">
+      <div class="play solid"><svg width="9" height="10" viewBox="0 0 9 10"><path d="M0 0l9 5-9 5z" fill="currentColor"/></svg>启动</div>
+      <div class="more raise-sm"><svg width="3" height="13" viewBox="0 0 3 13"><circle cx="1.5" cy="1.7" r="1.3" fill="currentColor"/><circle cx="1.5" cy="6.5" r="1.3" fill="currentColor"/><circle cx="1.5" cy="11.3" r="1.3" fill="currentColor"/></svg></div>
+    </div>
+  </div>
+
+  <!-- item 2 -->
+  <div class="item">
+    <div class="grip"><div><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i></div></div>
+    <div class="ico" style="background:linear-gradient(145deg,#54a8e8,#2470b8)">VS</div>
+    <div class="meta">
+      <div class="name">Visual Studio Code <span class="chip">静默</span></div>
+      <div class="path">C:\Users\Kino\AppData\Local\Programs\Microsoft VS Code\Code.exe</div>
+    </div>
+    <div class="swbox"><div class="sw on"></div></div>
+    <div class="go">
+      <div class="play"><svg width="9" height="10" viewBox="0 0 9 10"><path d="M0 0l9 5-9 5z" fill="currentColor"/></svg>启动</div>
+      <div class="more raise-sm"><svg width="3" height="13" viewBox="0 0 3 13"><circle cx="1.5" cy="1.7" r="1.3" fill="currentColor"/><circle cx="1.5" cy="6.5" r="1.3" fill="currentColor"/><circle cx="1.5" cy="11.3" r="1.3" fill="currentColor"/></svg></div>
+    </div>
+  </div>
+
+  <!-- item 3 -->
+  <div class="item">
+    <div class="grip"><div><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i></div></div>
+    <div class="ico" style="background:linear-gradient(145deg,#4b6b8f,#1d3247)">S</div>
+    <div class="meta">
+      <div class="name">Steam <span class="chip">静默</span></div>
+      <div class="path">D:\Games\Steam\steam.exe</div>
+    </div>
+    <div class="swbox"><div class="sw on"></div></div>
+    <div class="go">
+      <div class="play"><svg width="9" height="10" viewBox="0 0 9 10"><path d="M0 0l9 5-9 5z" fill="currentColor"/></svg>启动</div>
+      <div class="more raise-sm"><svg width="3" height="13" viewBox="0 0 3 13"><circle cx="1.5" cy="1.7" r="1.3" fill="currentColor"/><circle cx="1.5" cy="6.5" r="1.3" fill="currentColor"/><circle cx="1.5" cy="11.3" r="1.3" fill="currentColor"/></svg></div>
+    </div>
+  </div>
+
+  <!-- item 4 -->
+  <div class="item">
+    <div class="grip"><div><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i></div></div>
+    <div class="ico" style="background:linear-gradient(145deg,#6b7280,#2f3540)">O</div>
+    <div class="meta">
+      <div class="name">OBS Studio <span class="chip off">手动</span></div>
+      <div class="path">C:\Program Files\obs-studio\bin\64bit\obs64.exe</div>
+    </div>
+    <div class="swbox"><div class="sw"></div></div>
+    <div class="go">
+      <div class="play"><svg width="9" height="10" viewBox="0 0 9 10"><path d="M0 0l9 5-9 5z" fill="currentColor"/></svg>启动</div>
+      <div class="more raise-sm"><svg width="3" height="13" viewBox="0 0 3 13"><circle cx="1.5" cy="1.7" r="1.3" fill="currentColor"/><circle cx="1.5" cy="6.5" r="1.3" fill="currentColor"/><circle cx="1.5" cy="11.3" r="1.3" fill="currentColor"/></svg></div>
+    </div>
+  </div>
+
+  <div class="drop">
+    <div class="pk">＋</div>
+    把 <b>exe</b> 或 <b>快捷方式</b> 拖入此处添加
+  </div>
+
+  <div class="foot">
+    <span>启动间隔 0.3s</span>
+    <div class="sp"></div>
+    <div class="fbtn">导入配置</div>
+    <div class="fbtn">导出配置</div>
+    <div class="fbtn">退出</div>
+  </div>
+</div>
+</body>
+</html>
